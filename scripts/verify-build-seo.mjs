@@ -542,10 +542,11 @@ for (const route of integrationAnchorRoutes) {
   }
 }
 
-for (const [locale, html, prefix] of [["en", englishHome, "/case-studies/"], ["es", spanishHome, "/es/casos/"]]) {
-  if (html.indexOf('id="services"') > html.indexOf('id="work"')) failures.push(`${locale}: services should appear before work`);
-  const caseLinks = new Set([...html.matchAll(new RegExp(`href="(${prefix}[^"#?]+)"`, "g"))].map((match) => match[1]));
-  if (caseLinks.size !== 8) failures.push(`${locale}: expected links to all 8 case studies, found ${caseLinks.size}`);
+for (const [locale, html, hubRoute, prefix] of [["en", englishHome, "case-studies", "/case-studies/"], ["es", spanishHome, "es/casos", "/es/casos/"]]) {
+  if (html.includes('id="work"')) failures.push(`${locale}: removed #work section should not render on homepage`);
+  const hubHtml = await readFile(join(root, hubRoute, "index.html"), "utf8");
+  const caseLinks = new Set([...hubHtml.matchAll(new RegExp(`href="(${prefix}[^"#?]+)"`, "g"))].map((match) => match[1]));
+  if (caseLinks.size !== 8) failures.push(`${locale}: expected /${hubRoute} to link to all 8 case studies, found ${caseLinks.size}`);
 }
 
 

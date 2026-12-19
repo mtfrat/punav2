@@ -1,11 +1,8 @@
-import type * as React from "react";
 import { Link } from "react-router";
 import {
   ArrowRight,
-  Check,
   ChevronRight,
   Compass,
-  ExternalLink,
   Layers3,
   Link2,
   ScanSearch,
@@ -14,39 +11,14 @@ import { Accordion, CalButton, ProjectBrief } from "../components/marketing";
 import { FlowDemo, HoursCalculator } from "../components/home-flow";
 import { trackEvent } from "../components/tracking";
 import {
-  casePath,
-  caseStudies,
   copy,
   servicePath,
   services,
-  type CaseStudyContent,
   type Locale,
 } from "../content/site";
 import { useCases } from "../content/use-cases";
 import { DemosByIndustry } from "../components/demos-strip";
 import { ToolsStrip } from "../components/tools-strip";
-
-function SystemMap({ study, compact = false }: { study: CaseStudyContent; compact?: boolean }) {
-  return (
-    <figure className={`editorial-map ${compact ? "editorial-map-compact" : ""}`} aria-label={`${study.displayName}: ${study.flow.join(", ")}`}>
-      <figcaption>
-        <span>{study.displayName}</span>
-        <small>{study.visualCaption}</small>
-      </figcaption>
-      <div className="map-canvas">
-        <span className="map-axis map-axis-x" aria-hidden="true" />
-        <span className="map-axis map-axis-y" aria-hidden="true" />
-        {study.flow.map((item, index) => (
-          <div className="map-node" key={item} style={{ "--map-index": index } as React.CSSProperties}>
-            <span>{String(index + 1).padStart(2, "0")}</span>
-            <strong>{item}</strong>
-          </div>
-        ))}
-      </div>
-      <p>{study.confidentialityLabel}</p>
-    </figure>
-  );
-}
 
 function linkPhrase(text: string, phrase: string, to: string) {
   const index = text.indexOf(phrase);
@@ -64,12 +36,9 @@ const slowdownIcons = [ScanSearch, Link2, Layers3];
 
 export default function HomeBelow({ locale }: { locale: Locale }) {
   const t = copy[locale];
-  const localizedCases = caseStudies[locale];
   const localizedServices = services[locale];
   const slowdownServices = [localizedServices[0], localizedServices[2], localizedServices[1]];
   const latamServices = [localizedServices[1], localizedServices[0], localizedServices[2]];
-  const labCases = localizedCases.filter((item) => ["starpress", "viralyt", "videome", "autopost"].includes(item.key));
-  const clientCases = localizedCases.filter((item) => ["lead-router", "linkedin-copilot", "edtech-web3", "gtm-automation"].includes(item.key));
 
   return (
     <>
@@ -241,92 +210,6 @@ export default function HomeBelow({ locale }: { locale: Locale }) {
                   <ArrowRight className="mm-card-link" aria-hidden="true" size={18} />
                 </Link>
               </div>
-            </div>
-          </div>
-        </section>
-
-        <section id="work" className="mm-section mm-section-deep" aria-label={t.casesTitle}>
-          <div className="shell">
-            <header className="mm-heading">
-              <p className="eyebrow">{t.workClientEyebrow}</p>
-              <h2 id="client-delivery-heading" className="mm-h2"><span>{t.workClientTitle}</span></h2>
-              <p className="mm-dek">{t.workClientSubtitle}</p>
-            </header>
-            <div className="mm-client-list" data-mm-rise>
-              {clientCases.map((study) => (
-                <article className="mm-card mm-client mm-rise-item" key={study.slug}>
-                  <div>
-                    <div className="mm-service-top">
-                      <span className="mm-kicker">{t.workClientBadge}</span>
-                      {study.operationalOutcome && !study.operationalOutcomeNeedsConfirm ? <span className="mm-kicker">{study.operationalOutcome}</span> : null}
-                    </div>
-                    <p className="mm-dek">{study.displayName}</p>
-                    <h3>{study.title}</h3>
-                    <p>{study.summary}</p>
-                    <ul className="mm-outcomes">
-                      {study.impact
-                        .filter((item) => !study.impactNeedsConfirm?.includes(item))
-                        .slice(0, 2)
-                        .map((item) => (
-                          <li key={item}>
-                            <Check aria-hidden="true" size={16} />
-                            <span>{item}</span>
-                          </li>
-                        ))}
-                    </ul>
-                    <Link
-                      className="mm-inline"
-                      to={casePath(locale, study.slug)}
-                      aria-label={locale === "en" ? `View delivery architecture for ${study.displayName}` : `Ver arquitectura de entrega de ${study.displayName}`}
-                    >
-                      {t.viewArchitecture} <ArrowRight aria-hidden="true" size={18} />
-                    </Link>
-                  </div>
-                  <div className="mm-map">
-                    <SystemMap study={study} compact />
-                  </div>
-                </article>
-              ))}
-            </div>
-
-            <header className="mm-heading" style={{ marginTop: "4.5rem" }}>
-              <p className="eyebrow">{t.workLabEyebrow}</p>
-              <h2 id="lab-demos-heading" className="mm-h2"><span>{t.workLabTitle}</span></h2>
-              <p className="mm-dek">{t.workLabSubtitle}</p>
-            </header>
-            <div className="mm-lab-grid" data-mm-rise>
-              {labCases.map((study) => (
-                <article className="mm-rise-item" key={study.slug}>
-                <div className="mm-card mm-tilt-inner">
-                  <div className="lab-demo-badge">
-                    <span className="lab-demo-dot" aria-hidden="true" />
-                    <span>{t.workLabBadge}</span>
-                  </div>
-                  <div className="lab-card-title">
-                    <h3>{study.displayName}</h3>
-                    <span className="lab-card-name">{study.sector.split("·")[0]}</span>
-                  </div>
-                  <p>{study.summary}</p>
-                  <p className="lab-card-role">{locale === "en" ? "Internal lab product · execution proof" : "Producto de lab interno · prueba de ejecución"}</p>
-                  <div className="lab-card-actions">
-                    <Link className="mm-inline" to={casePath(locale, study.slug)} aria-label={locale === "en" ? `Open ${study.displayName} case study` : `Abrir caso de ${study.displayName}`}>
-                      {t.openCase} <ArrowRight aria-hidden="true" size={17} />
-                    </Link>
-                    {study.liveDemoUrl ? (
-                      <a
-                        href={study.liveDemoUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="mm-inline"
-                        aria-label={locale === "en" ? `Open ${study.displayName} live demo` : `Abrir demo en vivo de ${study.displayName}`}
-                      >
-                        {t.liveDemo} <ExternalLink aria-hidden="true" size={14} />
-                      </a>
-                    ) : null}
-                  </div>
-                </div>
-                </article>
-              ))}
             </div>
           </div>
         </section>
